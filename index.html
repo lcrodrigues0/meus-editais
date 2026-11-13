@@ -96,6 +96,9 @@
   .login button{font:inherit;font-size:13.5px;font-weight:600;color:#fff;background:var(--green);border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
   .hint{font-size:12px;color:var(--muted);text-align:right;width:100%}
   @media (max-width:620px){ .side{align-items:stretch;width:100%} .login input{flex:1;width:auto} .hint{text-align:left} }
+  .copy{all:unset;cursor:pointer;padding:2px 6px;border-radius:6px;opacity:.5}
+  .row:hover .copy{opacity:1}
+  .copy:hover{background:rgba(127,127,127,.15)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -249,6 +252,7 @@ function render(){
       rows.push(`<div class="row ${ck?"ck":""}" data-k="${k}" role="checkbox" aria-checked="${ck}" tabindex="0">
         <span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
         <span class="num">${itemNum(name,ti,topics)}</span><span class="txt">${hl(t)}</span></div>`);
+        <button class="copy" data-copy="${k}" title="Copiar texto">📋</button></div>`);
     });
     if(!rows.length) return;
     const pct = Math.round(dDone*100/topics.length);
@@ -259,6 +263,7 @@ function render(){
       <div class="dh" data-key="${key}">
         <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
         <div class="t"><div>${hl(name)}</div><div class="meta">${dDone} de ${topics.length} estudados</div></div>
+        <button class="copy" data-copy="${di}" title="Copiar título">📋</button>
         ${ring(pct)}
       </div>
       <div class="items">${rows.join("")}
@@ -280,6 +285,8 @@ $("#tabs").addEventListener("click", ev=>{
 $("#list").addEventListener("click", ev=>{
   const all = ev.target.closest("[data-all]");
   if(all){ toggleDisc(+all.dataset.all); return; }
+  const cp = ev.target.closest(".copy");
+  if(cp){ copyTopic(cp); return; }
   const row = ev.target.closest(".row");
   if(row){ toggle(row.dataset.k); return; }
   const dh = ev.target.closest(".dh");
@@ -305,6 +312,21 @@ window.addEventListener("hashchange", ()=>{
   const h = location.hash.slice(1);
   if(EDITAIS.some(e=>e.id===h) && h!==current){ current=h; render(); }
 });
+
+async function copyTopic(btn){
+  const [di, ti] = btn.dataset.copy.split("-").map(Number);
+  const e = EDITAIS.find(x => x.id === current);
+  const text = (ti === undefined)
+    ? e.disc[di][0]          // só "2"  → título da disciplina
+    : e.disc[di][1][ti];     // "2-5"   → texto do tópico
+  try {
+    await navigator.clipboard.writeText(text);  // copia
+    btn.textContent = "✓";
+  } catch(_) {
+    btn.textContent = "✗";
+  }
+  setTimeout(() => btn.textContent = "📋", 1500);  // volta ao ícone
+}
 
 function toggle(k){
   const p = progress[current];
