@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meus Editais</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f4ef; --card:#ffffff; --ink:#1f2420; --muted:#6b706a; --line:#e6e2d9;
+    --green:#2f8a52; --green-soft:#e6f4ea; --green-ink:#1d5c36; --accent:#2f8a52;
+    --shadow:0 1px 2px rgba(30,35,30,.04),0 4px 16px rgba(30,35,30,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#141714; --card:#1c201c; --ink:#ecefe9; --muted:#9aa296; --line:#2c312c;
+      --green:#4fbf7a; --green-soft:#1d3324; --green-ink:#a7e3bd; --shadow:none; }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:28px 20px 80px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-family:Fraunces,Georgia,serif;font-weight:700;font-size:34px;letter-spacing:-.02em;margin:0;line-height:1.1}
+  .hello{color:var(--muted);margin:4px 0 0}
+  .save{font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+  .dot.ok{background:var(--green)} .dot.busy{background:#d9a227}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px}
+  .tab{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:var(--shadow);transition:border-color .15s, transform .15s}
+  .tab:hover{transform:translateY(-1px)}
+  .tab:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .tab.on{border-color:var(--green);box-shadow:0 0 0 1px var(--green) inset, var(--shadow)}
+  .tab .n{font-weight:600;font-size:15px}
+  .tab .p{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .mini{height:5px;background:var(--line);border-radius:9px;margin-top:10px;overflow:hidden}
+  .mini i{display:block;height:100%;background:var(--green);border-radius:9px;transition:width .3s}
+
+  .hero{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:var(--shadow);margin-bottom:16px}
+  .hero h2{font-family:Fraunces,Georgia,serif;font-size:24px;margin:0;letter-spacing:-.01em}
+  .hero .sub{color:var(--muted);margin:2px 0 16px;font-size:14px}
+  .big{display:flex;align-items:baseline;gap:10px;margin-bottom:8px}
+  .big b{font-size:40px;font-weight:600;letter-spacing:-.03em;color:var(--green)}
+  .big span{color:var(--muted)}
+  .bar{height:10px;background:var(--line);border-radius:10px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--green);border-radius:10px;transition:width .35s}
+
+  .tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0 14px}
+  .search{flex:1;min-width:200px;position:relative}
+  .search input{width:100%;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px 10px 36px}
+  .search input:focus{outline:2px solid var(--green);outline-offset:-1px}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+  .chips{display:flex;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .chip{all:unset;cursor:pointer;padding:7px 12px;border-radius:7px;font-size:13.5px;color:var(--muted);font-weight:500}
+  .chip.on{background:var(--green-soft);color:var(--green-ink)}
+  .ghost{all:unset;cursor:pointer;font-size:13px;color:var(--muted);padding:6px 4px}
+  .ghost:hover{color:var(--ink)}
+
+  .disc{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:10px;box-shadow:var(--shadow);overflow:hidden}
+  .dh{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;user-select:none}
+  .dh .chev{transition:transform .2s;opacity:.5;flex:none}
+  .disc.open .dh .chev{transform:rotate(90deg)}
+  .dh .t{flex:1;min-width:0}
+  .dh .t div:first-child{font-weight:600}
+  .dh .meta{font-size:12.5px;color:var(--muted)}
+  .ring{flex:none;width:40px;height:40px}
+  .disc.done .dh .t div:first-child{color:var(--green-ink)}
+  .items{display:none;border-top:1px solid var(--line)}
+  .disc.open .items{display:block}
+  .row{display:flex;gap:12px;align-items:flex-start;padding:10px 16px;border-top:1px solid var(--line);cursor:pointer;transition:background .15s}
+  .row:first-child{border-top:0}
+  .row:hover{background:rgba(127,127,127,.05)}
+  .row.ck{background:var(--green-soft)}
+  .row.ck .txt{color:var(--green-ink)}
+  .num{flex:none;width:42px;font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;padding-top:1px}
+  .txt{flex:1}
+  .box{flex:none;width:20px;height:20px;border-radius:6px;border:1.5px solid #b9bdb5;display:grid;place-items:center;margin-top:1px;transition:all .15s;background:var(--card)}
+  .row.ck .box{background:var(--green);border-color:var(--green)}
+  .box svg{opacity:0;transition:opacity .15s}
+  .row.ck .box svg{opacity:1}
+  .dfoot{display:flex;justify-content:flex-end;padding:8px 12px;border-top:1px solid var(--line)}
+  .empty{text-align:center;color:var(--muted);padding:40px 0}
+  mark{background:#f6e27a;color:inherit;border-radius:3px;padding:0 1px}
+  @media (prefers-color-scheme: dark){ mark{background:#6b5d12} }
+  @media (max-width:620px){
+    .tabs{grid-template-columns:1fr}
+    h1{font-size:28px}
+    .big b{font-size:34px}
+  }
+  .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+  .account{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end;font-size:13px}
+  .account .who{color:var(--muted)}
+  .login{display:flex;gap:6px}
+  .login input{font:inherit;font-size:13.5px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:9px;padding:7px 10px;width:200px}
+  .login button{font:inherit;font-size:13.5px;font-weight:600;color:#fff;background:var(--green);border:0;border-radius:9px;padding:7px 14px;cursor:pointer}
+  .hint{font-size:12px;color:var(--muted);text-align:right;width:100%}
+  @media (max-width:620px){ .side{align-items:stretch;width:100%} .login input{flex:1;width:auto} .hint{text-align:left} }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Meus Editais</h1>
+      <p class="hello" id="hello">Acompanhe o que você já estudou em cada concurso.</p>
+    </div>
+    <div class="side"><div id="account" class="account"></div><div class="save" id="save"><span class="dot" id="sdot"></span><span id="stxt">Carregando…</span></div></div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+
+  <section class="hero">
+    <h2 id="hTitle"></h2>
+    <p class="sub" id="hSub"></p>
+    <div class="big"><b id="hPct">0%</b><span id="hCount"></span></div>
+    <div class="bar"><i id="hBar" style="width:0"></i></div>
+  </section>
+
+  <div class="tools">
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Buscar tópico…" autocomplete="off">
+    </label>
+    <div class="chips" id="chips">
+      <button class="chip on" data-f="all">Todos</button>
+      <button class="chip" data-f="todo">Pendentes</button>
+      <button class="chip" data-f="done">Estudados</button>
+    </div>
+    <button class="ghost" id="toggleAll">Expandir tudo</button>
+  </div>
+
+  <main id="list"></main>
+</div>
+
+<script>
+const EDITAIS = [
+ {id:"petrobras", nome:"Petrobras 2021", sub:"Ênfase 4: Analista de Sistemas – Engenharia de Software", disc:[
+  ["1. Engenharia de Software",["Modelos de ciclo de vida de software","Metodologias de desenvolvimento de software","Arquitetura de software","Conceitos e técnicas do projeto de software","Processos e práticas de desenvolvimento de software","Processo interativo e incremental","Práticas ágeis de desenvolvimento de software","Gerenciamento de ciclo de vida de aplicações","Desenvolvimento orientado por comportamento (BDD)","Desenvolvimento guiado por testes (TDD)","Integração contínua","Diagrama Entidade Relacionamento (ER)","Notação BPMN","Conceitos e ferramentas de DevOps","Técnicas de Integração e Implantação Contínua de Código (CI/CD)"]],
+  ["2. Requisitos e Experiência do Usuário",["Elicitação e Gerenciamento de Requisitos, design thinking","Histórias do usuário","Critérios de Aceitação","Lean UX","Minimum Viable Product (MVP)","Prototipação","Projeto centrado no usuário de software","Storytelling","Análise de personas (papéis, perfis etc.) de usuários de software"]],
+  ["3. Arquitetura de Aplicações",["Padrão arquitetural Model-View-Controller (MVC)","Sistemas de N camadas","Microsserviço","Arquitetura orientada a eventos","DevOps e CI/CD","Refatoração e Modernização de aplicações","Práticas ágeis","Mediate APIs","Arquitetura Cloud Native","Padrões de design de software","Técnicas de componentização de software","Padrões de projeto (design patterns) e anti-patterns","Padrões de arquitetura de aplicações corporativas (Patterns of Enterprise Applications Architecture)","Arquitetura de Sistemas WEB e WEB Standards (W3C)","Arquitetura Orientada a Serviços (SOA)","Barramento de Serviços Corporativos (ESB)","Interoperabilidade entre aplicações","Conceitos básicos sobre servidores de aplicações","Conteinerização de Aplicação","Frameworks de persistência de dados","Mapeamento objeto-relacional","Serviços de mensageria","Padrões: SOAP, REST, XML, XSLT, UDDI, WSDL, JSON, RMI, XML-HttpRequest","Soluções de busca de dados não estruturados","Streaming de Dados","Arquitetura Publish-Subscribe"]],
+  ["4. Linguagens de Programação",["Características estruturais das linguagens de programação","Orientação a objetos","Coleções","Tipos genéricos","Threads","Escalonamento","Primitivas de sincronização e deadlocks","Garbage collector","Tratamento de exceções","Anotações","Técnicas de profiling","Linguagens de desenvolvimento de interfaces ricas (HTML 5, CSS 3)","JavaScript","Python (versão 3.7 ou superior)",".Net Core (versão 5 ou superior)"]],
+  ["1. Qualidade de Software",["Garantia da qualidade de software","Gerência de configuração de software (GIT)","Testes de software (unitário, integração, funcional, aceitação, desempenho, carga, vulnerabilidade)","Técnicas para aplicação de testes de software (caixa-branca, caixa-preta, regressão e não funcionais)","Ferramentas para automatização de testes; Técnicas de refatoração de software","Tratamento do débito técnico","Métricas de qualidade de código","Code Smell","Auditoria de Sistemas"]],
+  ["2. Estrutura de Dados e Algoritmos",["Tipos básicos de dados","Tipos abstratos de dados (lista, fila, pilha, árvore, heap)","Sub-rotinas: chamadas por endereço, referência e valor","Algoritmos para pesquisa e ordenação","Algoritmos para determinação de caminho mínimo","Listas lineares e suas generalizações: listas ordenadas, listas encadeadas, pilhas e filas; Vetores e matrizes","Árvores e suas generalizações: árvores binárias, árvores de busca, árvores balanceadas (AVL), árvores B e B+","Complexidade de algoritmos","Programação recursiva"]],
+  ["3. Arquitetura de Dados",["Modelagem de dados (conceitual, lógica e física)","Criação e alteração dos modelos lógico e físico de dados","Abordagem relacional","Normalização das estruturas de dados","Integridade referencial","Metadados","Modelagem dimensional","Avaliação de modelos de dados","Técnicas de engenharia reversa para criação e atualização de modelos de dados","Linguagem de consulta estruturada (SQL)","Linguagem de definição de dados (DDL)","Linguagem de manipulação de dados (DML)","Sistema Gerenciador de Banco de Dados (SGBD)","Propriedades de banco de dados: atomicidade, consistência, isolamento e durabilidade","Independência de dados","Transações de bancos de dados","Melhoria de performance de banco de dados","Bancos de dados NoSQL","Integração dos dados (ETL, Transferência de Arquivos e Integração via Base de Dados)","Banco de dados em memória","Qualidade de dados e gestão de dados mestres e de referência","Data Lakes e Soluções para Big Data","Diferenciação entre bancos relacionais, multidimensionais, documentos e grafos"]],
+  ["4. Computação em Nuvem",["Conceitos de computação em nuvem: benefícios, alta disponibilidade, escalabilidade, elasticidade, agilidade, recuperação de desastres","Componentes centrais da arquitetura em nuvem: distribuição geográfica, regiões, zonas de disponibilidade, subscrições, grupos de gestão, recursos","Características gerais de identidade, privacidade, conformidade e segurança na nuvem","Gestão de custos na nuvem: modelos de faturamento, gerenciamento de subscrições e contas, definição de preço","IoT","Infrastructure as Code (IaC) e Automação"]],
+  ["1. Gerenciamento de Produtos de Software",["Gerenciamento de produtos com métodos ágeis: Scrum e Kanban","Modelos e técnicas de gestão de portfólio (SAFe): características, objetivos, aplicabilidade e benefícios"]],
+  ["2. Análise de Dados e Informações",["Dado, informação, conhecimento e inteligência","Conceitos, fundamentos, características, técnicas e métodos de business intelligence (BI)","Mapeamento de fontes de dados","Dados estruturados e dados não estruturados","Conceitos de OLAP e suas operações","Conceitos de data warehouse","Técnicas de modelagem e otimização de bases de dados multidimensionais","Construção de relatórios e dashboards interativos em ferramentas de BI","Manipulação de dados em planilhas","Geração de insights a partir de relatórios e dashboards","BI como suporte a processos de tomada decisão"]],
+  ["3. Infraestrutura Computacional e Redes",["Conceitos básicos de processamento paralelo e distribuído","High Performance Computing (HPC)","Virtualização (computação, armazenamento, rede)","Conceitos básicos de gerenciamento de filas","Gerenciamento de processos","Protocolos de rede: TCP/IP, HTTP, HTTPS, FTP, SMTP, LDAP, SSL, SAML 2.0, OAuth"]],
+  ["4. Segurança da Informação",["Segurança física e lógica","Operação de segurança (Firewall, Proxy, IPS/IDS, DLP, CASB, SIEM, Antivírus, EDR, WAF, Gestão de vulnerabilidades, Monitoração, Backup)","Softwares maliciosos (ransomware, vírus, worms, spywares, rootkit etc.)","Ataques (DDoS, SQL Injection, XSS, CSRF, Path Traversal etc.)","Técnicas de desenvolvimento seguro, SAST/DAST/IAST","VPN","MDM","SSO","MFA","Gestão de Identidade e acesso (autenticação, autorização e auditoria), RBAC e ABAC","Conceitos gerais: Gerenciamento de resposta a incidente (NIST SP 800-61)","Threat intel, threat hunting","Testes de penetração","Modelagem de ameaças (STRIDE etc.)","Conhecimento das Táticas do framework Mitre ATT&CK","Gestão de riscos (ISO 31000), Gestão de Continuidade de Negócios (ISO 22301) e Lei Sarbanes-Oxley","Políticas de Segurança de Informação","Classificação de informações","Norma ISO 27002, Criptografia, certificação digital e assinatura digital","Conceitos de segurança em nuvem","Segurança em IoT"]],
+  ["5. Governança de TI",["Modelos de governança de Tecnologia da Informação: características, objetivos e benefícios","Administração de serviços de Tecnologia da Informação","Análise de viabilidade técnica e econômica de soluções de Tecnologia da Informação","Metodologia de gestão e governança de dados","Sistemas Integrados de Gestão (ERP)","ITIL v4","Governança de dados utilizando metodologia do DAMA-DMBoK (Data Management Body of Knowledge)"]]
+ ]},
+ {id:"transpetro", nome:"Transpetro 2026", sub:"Ênfase 5: Análise de Sistemas – Processos de Negócios", disc:[
+  ["1. Arquitetura de Dados",["Modelagem de dados (conceitual, lógica e física)","Criação e alteração dos modelos lógico e físico de dados","O modelo Relacional","Normalização das estruturas de dados","Integridade referencial","Metadados","Modelagem dimensional","Avaliação de modelos de dados","Técnicas de engenharia reversa para criação e atualização de modelos de dados","Linguagem de consulta estruturada (SQL)","Linguagem de definição de dados (DDL)","Linguagem de manipulação de dados (DML)","Sistema Gerenciador de Banco de Dados (SGBD)","Propriedades de banco de dados: atomicidade, consistência, isolamento e durabilidade","Independência de dados","Transações de bancos de dados","Melhoria de performance de banco de dados","Bancos de dados NoSQL","Integração dos dados (ETL, Transferência de Arquivos e Integração via Base de Dados)","Banco de dados em memória","Qualidade de dados e gestão de dados mestres e de referência","Data Lakes e Soluções para Big Data","Diferenciação entre bancos relacionais, multidimensionais, documentos e grafos"]],
+  ["2. Gerenciamento de Projetos e Produtos",["Scrum e Kanban","Gestão de projeto versus gestão de produto","Impulso de práticas ágeis em escala, gestão de portfólio alinhada à estratégia de negócios e realização de entregas incrementais utilizando a metodologia SAFe","PMBOK 7ª edição","Projetos e a organização","Escritório de projetos","Modelos e características"]],
+  ["3. Processos, grupos de processos e área de conhecimento",["Processos, grupos de processos e área de conhecimento"]],
+  ["4. Gestão e governança em TI",["Conceitos, segmentos e mercado de tecnologia da informação","Princípios de economia da inovação","Conceitos e perspectivas da tecnologia","Ciência, pesquisa, desenvolvimento e indústria","Conceitos, disciplinas, técnicas e ferramentas de gerenciamento de serviços de TI","Lei Geral de Proteção de Dados Pessoais – LGPD (Lei nº 13.709, de 14 de agosto de 2018, e suas alterações)"]],
+  ["5. Engenharia de software",["Levantamento, análise e gerenciamento de requisitos","Ciclo de vida de sistemas e seus paradigmas","Uso de modelos, metodologias, técnicas e ferramentas de análise e projeto de sistemas (paradigma estruturado e paradigma orientado a objetos)","Verificação, validação e teste","Ambientes de desenvolvimento de software"]],
+  ["6. User experience (UX)",["Conceitos de acessibilidade e usabilidade","Histórias do usuário","Desenho e planejamento de interação em aplicações web","Projeto centrado no usuário de software","Storytelling com dados","Organização e apresentação de dados em relatórios e dashboards","Interoperabilidade de interfaces web entre diversos navegadores","Mínimo Produto Viável (MVP)","Prototipação","Design thinking","Análise de personas (papéis, perfis etc.) de usuários de software"]],
+  ["7. Análise de dados e informações",["Dado, informação, conhecimento e inteligência","Conceitos, fundamentos, características, técnicas e métodos de business intelligence (BI)","Mapeamento de fontes de dados","Dados estruturados e dados não estruturados","Conceitos de OLAP e suas operações","Conceitos de data warehouse","Técnicas de modelagem e otimização de bases de dados multidimensionais","Construção de relatórios e dashboards interativos em ferramentas de BI","Manipulação de dados em planilhas","Geração de insights a partir de relatórios e dashboards","BI como suporte a processos de tomada decisão"]],
+  ["8. Lógica Matemática",["Sentido lógico-matemático convencional dos conectivos","Argumentos","A lógica sentencial","A lógica de predicados de primeira ordem","Regras de formação de fórmulas","Sistemas dedutivos","Decidibilidade da lógica sentencial","Valores-verdade","Funções de avaliação"]],
+  ["9. Segurança da Informação",["Segurança física e lógica","Operação de segurança (Firewall, Proxy, IPS/IDS, DLP, CASB, SIEM, Antivírus, EDR, WAF, Gestão de vulnerabilidades, Monitoração, Backup)","Softwares maliciosos (ransomware, vírus, worms, spywares, rootkit etc.)","Ataques (DDoS, SQL Injection, XSS, CSRF, Path Traversal etc.)","Técnicas de desenvolvimento seguro, SAST/DAST/IAST","VPN","MDM","SSO","MFA","Gestão de Identidade e acesso (autenticação, autorização e auditoria), RBAC e ABAC","Conceitos gerais: Gerenciamento de resposta a incidente (NIST SP 800-61)","Threat intel, threat hunting","Testes de penetração","Modelagem de ameaças (STRIDE etc.)","Conhecimento das Táticas do framework Mitre ATT&CK","Gestão de riscos (ISO 31000), Gestão de Continuidade de Negócios (ISO 22301) e Lei Sarbanes-Oxley","Políticas de Segurança de Informação","Classificação de informações","Norma ISO 27002, Criptografia, certificação digital e assinatura digital","Conceitos de segurança em nuvem","Segurança em IoT"]]
+ ]},
+ {id:"banestes", nome:"Banestes 2027", sub:"04 – Analista de Tecnologia da Informação – Desenvolvimento de Sistemas", disc:[
+  ["1. Processo de desenvolvimento de software",["CMMI-DEV v2.0","ABNT NBR ISO/IEC/IEEE 12207:2021","MR-MPS-SW versão 2023","UML 2.5","BPMN","Métodos ágeis (Scrum, Kanban, XP e similares)","Engenharia de requisitos","Engenharia de software","Modelagem e especificação de processos e sistemas","Desenvolvimento low-code e no-code","Modelagem de dados estruturados, semiestruturados (XML, JSON) e não estruturados","Boas práticas de documentação técnica, dicionário de dados e rastreabilidade de requisitos","Qualidade de software segundo o modelo ISO/IEC 25010:2024","Tipos de testes de software (funcionais, não funcionais, unitários, de integração, de sistema, de aceitação, de desempenho, de carga, de estresse, de segurança e de usabilidade)","Gestão da configuração de software","Versionamento semântico","Revisão de código (code review)"]],
+  ["2. Gestão e Governança de TI",["PMBOK – 8ª edição","ITIL (Version 5)","COBIT 2019","Planejamento estratégico de TIC (PETIC, PDTIC)","Gestão de portfólio de projetos e produtos digitais","Gestão de níveis de serviço (SLAs e OLAs)","Melhoria contínua","Gestão financeira de TI (TCO, ROI, CAPEX, OPEX e FinOps)","Gestão de riscos de TI baseada na ABNT NBR ISO 31000:2018","Gestão de contratos e fornecedores de TIC com foco na Lei nº 14.133/2021","Critérios de desempenho e conformidade em contratações de TIC","Gestão de stakeholders e comunicação","Redação técnica e normativa em TIC","Conceitos de arquitetura corporativa, alinhamento estratégico entre TIC e negócio, interoperabilidade e padronização de soluções no setor público","Fundamentos conceituais de arquitetura corporativa com base no TOGAF"]],
+  ["3. Programação",["Conhecimento das linguagens PHP, Python, C, Java e C#","Arcabouço de desenvolvimento .NET","Fundamentos de programação: sintaxe, estrutura de programas, compilação e execução","Tipos primitivos de dados","Variáveis, literais e strings","Operadores e precedência","Estruturas de controle e repetição","Definição de classes, interfaces, métodos e atributos","Encapsulamento, herança e polimorfismo","Packages","Sobrecarga e sobrescrita de métodos","Tratamento de exceções","Acesso a banco de dados","Princípios de orientação a objetos e princípios SOLID","Testes automatizados unitários e de integração","TDD e BDD","Uso de sistemas de controle de versão (Git)","Fluxos de trabalho colaborativos (GitFlow, pull requests e code review)","Uso responsável de assistentes de código baseados em inteligência artificial"]],
+  ["4. Banco de Dados",["Modelo entidade-relacionamento","Normalização","Comandos SQL: DML, DDL e DCL","Controle de transações","SQL, PL/SQL e PL/pgSQL","PostgreSQL versões 14 e 15","Oracle 19c","H2 Database","Uso de subconsultas, Common Table Expressions (CTEs) e funções analíticas (window functions)","Conceitos de modelagem dimensional (fatos, dimensões, métricas, esquemas estrela e floco de neve)","Conceitos de data warehouse, data mart, OLAP e data lake em nível conceitual","Bancos de dados NoSQL (documentos, chave-valor, colunas largas e grafos) em nível conceitual","Fundamentos de governança e qualidade de dados (integridade, consistência e rastreabilidade)"]],
+  ["5. Desenvolvimento web e mobile",["HTML5, CSS3, Bootstrap 5, JavaScript, TypeScript, Python e .NET","Frameworks JavaScript (React, React Native, Angular, Vue.js ou equivalentes) e ambiente de execução Node.js","Web Services REST","XML: criação, declaração, definição de elementos e atributos, e XML Schema","Servidores de aplicação e servidores web","Ambientes internet, extranet, intranet e portais","Desenvolvimento de APIs RESTful","Versionamento de APIs","Contratos de API (OpenAPI/Swagger)","Princípios de design de APIs (idempotência, paginação, autenticação e autorização)","Desenvolvimento responsivo (mobile-first)","Usabilidade, experiência do usuário (UX) e acessibilidade digital conforme WCAG versões 2.1/2.2 e ABNT NBR 17225:2025","Integração com serviços externos","Uso de JSON em integrações e APIs públicas","Governança de APIs"]],
+  ["6. Arquitetura de sistemas",["Arquiteturas multicamadas, cliente-servidor e objetos distribuídos","Conceitos de SOA","Arquiteturas orientadas a eventos, filas e mensageria","Padrões arquiteturais MVC, DDD (Domain-Driven Design), arquitetura hexagonal e arquiteturas cloud-native","Padrões de resiliência: API Gateway, Service Discovery, circuit breaker, retries e timeouts","Integração entre sistemas legados e modernos","Arquiteturas orientadas a serviços e a microsserviços em ambientes institucionais"]],
+  ["7. DevOps e DevSecOps",["Integração contínua (CI) e entrega contínua (CD)","Pipelines de build, teste e deploy","Infraestrutura como código","Automação de testes de regressão","Segurança em pipelines (DevSecOps)","Observabilidade (logs, métricas e traces)","Monitoramento contínuo de aplicações","Containers e imagens","Docker","Ambientes em cluster","Kubernetes","Ferramentas de orquestração de containers","Estratégias de blue/green deployment e canary releases"]],
+  ["8. Sistemas Operacionais",["Gerenciamento de processos e threads","Alocação de CPU","Sincronização","Deadlocks e starvation","Gerenciamento de memória: segmentação, memória virtual e paginação","Sistemas de entrada e saída","Armazenamento secundário e terciário","Linux (Red Hat e Oracle Linux): instalação, configuração, administração e comandos","Microsoft Windows (Windows 11, Windows Server 2019 e Windows Server 2022): instalação, configuração e administração","Active Directory","PowerShell","Conceitos de virtualização de servidores","Containers em sistemas operacionais","Automação de tarefas administrativas","Hardening de sistemas operacionais"]],
+  ["9. Redes de computadores",["Tipos e meios de transmissão","Comutação de circuitos, pacotes e células","PAN, LAN, MAN, WAN, WPAN, WLAN, WMAN e WWAN","Elementos de interconexão","Arquitetura TCP/IP","IPv4 e IPv6","Protocolos TCP, UDP, IPsec, ARP, SSH, SMTP, HTTP, FTP, LDAP, DNS, DHCP, POP e IMAP","Conceitos de MPLS","Protocolos de roteamento OSPF e BGP","Cabeamento estruturado categorias 5e, 6, 6a e 7 conforme ABNT NBR 14565:2019","Fibras ópticas monomodo e multimodo","Padrões IEEE 802.1D, 802.1Q/p, 802.1D-2004, 802.1Q-2005, 802.1X, 802.3, 802.3u, 802.3z, 802.3ae e 802.3af","Redes sem fio IEEE 802.11n/ac/ax","Conceitos de SDN, NFV, VLAN, VXLAN e redes modernas de data center"]],
+  ["10. Serviços e gerenciamento de redes",["Serviços de e-mail, DHCP e Web Proxy","Servidores de aplicação (WildFly, JBoss EAP, Apache HTTP Server, IIS): administração e configuração","Análise de desempenho de redes","Gerenciamento de usuários","Configuração, administração e logs de serviços","VPNs corporativas","Acesso remoto seguro","QoS para voz, vídeo e dados","SNMP, agentes, gerentes e MIBs","Níveis de serviço e métricas de desempenho","Métodos de avaliação de desempenho","RFC 2889 e RFC 2544","VoIP, ToIP e videoconferência: SIP, H.323, Multicast e IGMP","Ferramentas de monitoramento e logs: Zabbix, Elasticsearch, Logstash, Kibana, Grafana, Prometheus e Fluentd"]],
+  ["11. Segurança da Informação",["ABNT NBR ISO/IEC 27001:2024 e ABNT NBR ISO/IEC 27002:2022","Sistemas de proteção: firewall, WAF, UTM, DMZ, proxy, NAC, antivírus e antispam","IDS e IPS","Monitoramento de tráfego","Segurança em redes sem fio (EAP, WPA, WPA2 e WPA3)","VPN, VPN-SSL e ZTNA","Ataques e ameaças: malware, DoS e DDoS","Criptografia simétrica e assimétrica","Certificados e assinaturas digitais","Hashes criptográficos","Controle de acesso: autenticação, autorização e auditoria","RBAC e MFA","SSL/TLS","LGPD (Lei nº 13.709/2018): fundamentos, princípios, bases legais, tratamento pelo Poder Público, direitos dos titulares, agentes de tratamento e papel da ANPD","Anonimização e pseudonimização","Gestão de riscos de segurança segundo ABNT NBR ISO/IEC 27005:2023","Gestão de incidentes conforme ABNT NBR ISO/IEC 27035-1:2023 e NIST SP 800-61 Rev. 3","Segurança em nuvem conforme ABNT NBR ISO/IEC 27017:2016","Defesa em profundidade","Zero Trust","SOC, SIEM, EDR e segurança de endpoints","Gestão e correlação de logs","Segurança de APIs e aplicações web conforme OWASP Top 10:2021","IAM, SSO, OAuth 2.0 e OpenID Connect (OIDC)"]],
+  ["12. Computação em nuvem",["Conceitos de nuvem pública, privada, híbrida e multicloud","Modelos de serviço IaaS, PaaS e SaaS","Estratégias de migração de aplicações","Governança de nuvem","Controle de custos","Escalabilidade","Alta disponibilidade e resiliência","Uso de serviços gerenciados de banco de dados, mensageria, armazenamento e integração"]],
+  ["13. Tópicos complementares",["Versionamento de código com Git","Ambientes em cluster com Kubernetes","Orquestração de containers e gerenciamento de clusters Kubernetes com Rancher","Deploy de aplicações","Integração contínua e entrega contínua (CI/CD)","Levantamento de requisitos, testes, integração e documentação técnica","Governança de dados, autenticação e controle de acesso"]]
+ ]}
+];
+
+/* ---------- state ---------- */
+let progress = {};           // { editalId: { "di-ti": timestamp } }
+EDITAIS.forEach(e => progress[e.id] = {});
+let current = EDITAIS[0].id;
+let filter = "all", query = "";
+const openSet = new Set();   // "editalId:di"
+
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const norm = s => s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+
+function itemNum(dName, ti, topics){
+  const n = dName.split(".")[0];
+  return (topics.length === 1 && dName.endsWith(topics[0])) ? n : n + "." + (ti+1);
+}
+function countOf(e){
+  let total=0, done=0; const p = progress[e.id] || {};
+  e.disc.forEach((d,di)=> d[1].forEach((_,ti)=>{ total++; if(p[di+"-"+ti]) done++; }));
+  return {total, done, pct: total ? Math.round(done*100/total) : 0};
+}
+function hl(text){
+  const t = esc(text);
+  if(!query) return t;
+  const nt = norm(text), nq = norm(query);
+  const i = nt.indexOf(nq);
+  if(i<0) return t;
+  return esc(text.slice(0,i)) + "<mark>" + esc(text.slice(i,i+query.length)) + "</mark>" + esc(text.slice(i+query.length));
+}
+
+/* ---------- render ---------- */
+function renderTabs(){
+  $("#tabs").innerHTML = EDITAIS.map(e=>{
+    const c = countOf(e);
+    return `<button class="tab ${e.id===current?"on":""}" data-id="${e.id}">
+      <div class="n">${esc(e.nome)}</div>
+      <div class="p">${c.done} de ${c.total} · ${c.pct}%</div>
+      <div class="mini"><i style="width:${c.pct}%"></i></div></button>`;
+  }).join("");
+}
+function ring(pct){
+  const r=16, C=2*Math.PI*r, off=C*(1-pct/100);
+  return `<svg class="ring" viewBox="0 0 40 40"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--line)" stroke-width="4"/>
+  <circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--green)" stroke-width="4" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${off}" transform="rotate(-90 20 20)"/>
+  <text x="20" y="24" text-anchor="middle" font-size="10" font-weight="600" fill="var(--ink)">${pct}%</text></svg>`;
+}
+function render(){
+  const e = EDITAIS.find(x=>x.id===current);
+  const p = progress[e.id];
+  const c = countOf(e);
+  $("#hTitle").textContent = "Edital " + e.nome;
+  $("#hSub").textContent = e.sub;
+  $("#hPct").textContent = c.pct + "%";
+  $("#hCount").textContent = `${c.done} de ${c.total} tópicos estudados`;
+  $("#hBar").style.width = c.pct + "%";
+  renderTabs();
+
+  const searching = !!query;
+  let html = "";
+  e.disc.forEach((d,di)=>{
+    const [name, topics] = d;
+    let dDone = 0; topics.forEach((_,ti)=>{ if(p[di+"-"+ti]) dDone++; });
+    const rows = [];
+    topics.forEach((t,ti)=>{
+      const k = di+"-"+ti, ck = !!p[k];
+      if(filter==="todo" && ck) return;
+      if(filter==="done" && !ck) return;
+      if(searching && !norm(t).includes(norm(query)) && !norm(name).includes(norm(query))) return;
+      rows.push(`<div class="row ${ck?"ck":""}" data-k="${k}" role="checkbox" aria-checked="${ck}" tabindex="0">
+        <span class="box"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+        <span class="num">${itemNum(name,ti,topics)}</span><span class="txt">${hl(t)}</span></div>`);
+    });
+    if(!rows.length) return;
+    const pct = Math.round(dDone*100/topics.length);
+    const key = e.id+":"+di;
+    const open = searching || filter!=="all" || openSet.has(key);
+    const allDone = dDone===topics.length;
+    html += `<section class="disc ${open?"open":""} ${allDone?"done":""}" data-di="${di}">
+      <div class="dh" data-key="${key}">
+        <svg class="chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 6l6 6-6 6"/></svg>
+        <div class="t"><div>${hl(name)}</div><div class="meta">${dDone} de ${topics.length} estudados</div></div>
+        ${ring(pct)}
+      </div>
+      <div class="items">${rows.join("")}
+        <div class="dfoot"><button class="ghost" data-all="${di}">${allDone?"Desmarcar todos":"Marcar todos como estudados"}</button></div>
+      </div></section>`;
+  });
+  $("#list").innerHTML = html || `<div class="empty">Nenhum tópico encontrado.</div>`;
+  const anyClosed = e.disc.some((_,di)=>!openSet.has(e.id+":"+di));
+  $("#toggleAll").textContent = anyClosed ? "Expandir tudo" : "Recolher tudo";
+}
+
+/* ---------- events ---------- */
+$("#tabs").addEventListener("click", ev=>{
+  const b = ev.target.closest(".tab"); if(!b) return;
+  current = b.dataset.id;
+  try{ history.replaceState(null,"","#"+current); }catch(_){ location.hash = current; }
+  render();
+});
+$("#list").addEventListener("click", ev=>{
+  const all = ev.target.closest("[data-all]");
+  if(all){ toggleDisc(+all.dataset.all); return; }
+  const row = ev.target.closest(".row");
+  if(row){ toggle(row.dataset.k); return; }
+  const dh = ev.target.closest(".dh");
+  if(dh){ const k=dh.dataset.key; openSet.has(k)?openSet.delete(k):openSet.add(k); render(); }
+});
+$("#list").addEventListener("keydown", ev=>{
+  if((ev.key===" "||ev.key==="Enter") && ev.target.classList.contains("row")){ ev.preventDefault(); toggle(ev.target.dataset.k); }
+});
+$("#chips").addEventListener("click", ev=>{
+  const c = ev.target.closest(".chip"); if(!c) return;
+  filter = c.dataset.f;
+  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on", x===c));
+  render();
+});
+$("#q").addEventListener("input", ev=>{ query = ev.target.value.trim(); render(); });
+$("#toggleAll").addEventListener("click", ()=>{
+  const e = EDITAIS.find(x=>x.id===current);
+  const anyClosed = e.disc.some((_,di)=>!openSet.has(e.id+":"+di));
+  e.disc.forEach((_,di)=> anyClosed ? openSet.add(e.id+":"+di) : openSet.delete(e.id+":"+di));
+  render();
+});
+window.addEventListener("hashchange", ()=>{
+  const h = location.hash.slice(1);
+  if(EDITAIS.some(e=>e.id===h) && h!==current){ current=h; render(); }
+});
+
+function toggle(k){
+  const p = progress[current];
+  if(p[k]) delete p[k]; else p[k] = Date.now();
+  render(); scheduleSave();
+}
+function toggleDisc(di){
+  const e = EDITAIS.find(x=>x.id===current), p = progress[current];
+  const topics = e.disc[di][1];
+  const allDone = topics.every((_,ti)=>p[di+"-"+ti]);
+  topics.forEach((_,ti)=>{ const k=di+"-"+ti; if(allDone) delete p[k]; else if(!p[k]) p[k]=Date.now(); });
+  render(); scheduleSave();
+}
+
+/* ---------- persistence (Supabase + navegador) ---------- */
+/* PREENCHA AQUI com os dados do seu projeto Supabase (Project Settings → API) */
+const SUPABASE_URL = "https://chywdlhkfuubilnynend.supabase.co/rest/v1/";        // ex.: https://abcdxyz.supabase.co
+const SUPABASE_ANON_KEY = "sb_publishable_oK9XNuHpcY0sh6K96ztvVA_PVYOGVue"; // chave "anon public"
+
+const LS_KEY = "meus-editais-progress-v1";
+let sb = null, session = null, saving = false, pending = false, saveTimer = null;
+
+function setStatus(kind, text){
+  $("#sdot").className = "dot " + (kind||"");
+  $("#stxt").textContent = text;
+}
+function loadLocal(){
+  try{ const raw = localStorage.getItem(LS_KEY); if(raw){ merge(JSON.parse(raw)); } }catch(_){}
+}
+function saveLocal(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(progress)); }catch(_){} }
+function merge(o){
+  if(!o || typeof o!=="object") return;
+  EDITAIS.forEach(e=>{ const src=o[e.id]; const clean={}; if(src && typeof src==="object"){ for(const k in src){ if(/^\d+-\d+$/.test(k) && src[k]) clean[k]=Number(src[k])||1; } } progress[e.id]=clean; });
+}
+function hasAny(){ return EDITAIS.some(e=>Object.keys(progress[e.id]).length); }
+
+function scheduleSave(){
+  saveLocal();
+  if(!session){ setStatus("", sb ? "Salvo só neste navegador — entre para sincronizar" : "Salvo neste navegador"); return; }
+  setStatus("busy","Salvando…");
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(flush, 700);
+}
+async function flush(){
+  if(!sb || !session) return;
+  if(saving){ pending = true; return; }
+  saving = true;
+  const { error } = await sb.from("progress").upsert({
+    user_id: session.user.id, data: progress, updated_at: new Date().toISOString()
+  });
+  saving = false;
+  if(error){ setStatus("", "Erro ao salvar na nuvem (salvo neste navegador)"); console.error(error); }
+  else setStatus("ok","Salvo na nuvem");
+  if(pending){ pending=false; flush(); }
+}
+async function pull(){
+  if(!sb || !session) return;
+  setStatus("busy","Sincronizando…");
+  const { data, error } = await sb.from("progress").select("data").eq("user_id", session.user.id).maybeSingle();
+  if(error){ setStatus("","Sem conexão com a nuvem (salvo neste navegador)"); console.error(error); return; }
+  if(data && data.data){ merge(data.data); saveLocal(); render(); setStatus("ok","Salvo na nuvem"); }
+  else if(hasAny()){ flush(); }          // primeira vez: leva o que já estava marcado neste navegador
+  else setStatus("ok","Salvo na nuvem");
+}
+
+function renderAccount(){
+  const box = $("#account");
+  if(!sb){ box.innerHTML = ""; return; }
+  if(session){
+    box.innerHTML = `<span class="who">${esc(session.user.email||"")}</span><button class="ghost" id="logout">Sair</button>`;
+    $("#logout").onclick = async ()=>{ await sb.auth.signOut(); };
+  }else{
+    box.innerHTML = `<form id="login" class="login">
+      <input type="email" id="email" required placeholder="seu@email.com" autocomplete="email">
+      <button type="submit">Entrar</button></form><div class="hint" id="hint">Receba um link de acesso por e-mail para salvar na nuvem.</div>`;
+    $("#login").onsubmit = async ev=>{
+      ev.preventDefault();
+      const email = $("#email").value.trim(); if(!email) return;
+      $("#hint").textContent = "Enviando…";
+      const { error } = await sb.auth.signInWithOtp({ email, options:{ emailRedirectTo: location.origin + location.pathname } });
+      $("#hint").textContent = error ? ("Não deu certo: " + error.message) : "Pronto! Abra o link que chegou no seu e-mail.";
+    };
+  }
+}
+
+function initCloud(){
+  const configured = /^https:\/\//.test(SUPABASE_URL) && SUPABASE_ANON_KEY.length > 20;
+  if(!configured || !window.supabase){ setStatus("","Salvo neste navegador"); return; }
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  sb.auth.onAuthStateChange((_event, s)=>{
+    const was = session && session.user.id;
+    session = s;
+    renderAccount();
+    if(s && s.user.id !== was) pull();
+    if(!s) setStatus("","Salvo só neste navegador — entre para sincronizar");
+  });
+  // ao voltar para a aba, busca o que foi marcado em outro aparelho
+  document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible" && session && !saving) pull(); });
+  renderAccount();
+}
+
+/* ---------- boot ---------- */
+(function(){
+  const h = location.hash.slice(1);
+  if(EDITAIS.some(e=>e.id===h)) current = h;
+  loadLocal();
+  render();
+  setStatus("","Salvo neste navegador");
+  initCloud();
+})();
+</script>
+</body>
+</html>
